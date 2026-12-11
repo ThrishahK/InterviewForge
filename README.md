@@ -8,11 +8,6 @@ Built using **React**, **FastAPI**, **Groq**, **Whisper**, **Supabase PostgreSQL
 
 </p>
 
----
-
-## 🌐 Live Demo
-
-🔗  https://interview-forge-mu.vercel.app
 
 ---
 
