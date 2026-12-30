@@ -34,17 +34,21 @@ def evaluate_answer(answer: str) -> Dict[str, Any]:
     user_prompt = f"Candidate answer:\n{answer}"
 
     resp = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt}
         ],
         temperature=0.0,
-        max_tokens=400,
+        max_tokens=1000,
     )
 
     raw = resp.choices[0].message.content.strip()
 
+
+
+    print("MODEL FINISH REASON:", resp.choices[0].finish_reason)
+    print("RAW MODEL OUTPUT:", repr(raw))
     # Clean markdown and stray text
     raw_clean = (
         raw.replace("```json", "")

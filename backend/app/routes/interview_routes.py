@@ -35,17 +35,25 @@ from app.database.database_service import (
     complete_interview,
     get_history,
 )
+
 router = APIRouter()
 
 interview_state = {
-    "asked_intro": False,
-    "asked_project_probe": False,
-    "project_missing": False,
     "current_interview_id": None,
+
+    "role": "",
+    "experience_level": "",
+
+    "resume_context": None,
+
     "question_number": 1,
     "max_questions": 10,
-    "scores": [],
-    "current_question": ""
+
+    "current_question": "",
+    "question_history": [],
+    "conversation_history": [],
+
+    "scores": []
 }
 
 
@@ -105,10 +113,21 @@ def start_interview(
 
         # Store interview information
         interview_state["current_interview_id"] = interview.id
+
+        interview_state["role"] = req.role
+        interview_state["experience_level"] = req.experience_level
+
+        interview_state["resume_context"] = (
+        context.resume_context if req.resume_uploaded else None
+        )
+
         interview_state["question_number"] = 1
         interview_state["max_questions"] = req.max_questions
-        interview_state["scores"] = []
+
         interview_state["current_question"] = ""
+        interview_state["question_history"] = []
+        interview_state["conversation_history"] = []
+        interview_state["scores"] = []
 
         return {
             "interview_id": interview.id
@@ -171,6 +190,17 @@ def evaluate(
             )
 
         evaluation = evaluate_answer(req.answer)
+
+        # Store conversation history
+        interview_state["conversation_history"].append({
+            "question": interview_state["current_question"],
+            "answer": req.answer
+        })
+
+        # Store the question to prevent repetition
+        interview_state["question_history"].append(
+            interview_state["current_question"]
+        )
 
         interview_state["scores"].append(
             evaluation["score"]
@@ -274,11 +304,16 @@ def finish_interview(
             score=overall_score,
         )
 
-        # Reset interview state
         interview_state["current_interview_id"] = None
+        interview_state["role"] = ""
+        interview_state["experience_level"] = ""
+        interview_state["resume_context"] = None
         interview_state["question_number"] = 1
-        interview_state["scores"] = []
+        interview_state["max_questions"] = 10
         interview_state["current_question"] = ""
+        interview_state["question_history"] = []
+        interview_state["conversation_history"] = []
+        interview_state["scores"] = []
 
         return {
             "completed": True,

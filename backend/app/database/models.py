@@ -7,6 +7,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Text,
+    JSON,
 )
 
 from sqlalchemy.sql import func
@@ -33,6 +34,16 @@ class Interview(Base):
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
     overall_score = Column(Float, nullable=True)
+
+    category_scores = Column(JSON, nullable=True)
+
+    question_scores = Column(JSON, nullable=True)
+
+    strengths = Column(JSON, nullable=True)
+
+    weaknesses = Column(JSON, nullable=True)
+
+    improvement_areas = Column(JSON, nullable=True)
 
     responses = relationship(
         "InterviewResponse",
